@@ -35,6 +35,8 @@ const categoryIcons: IconName[] = ["coin", "bank", "globe", "chart"];
 export default function Home() {
   const correctSound = useRef<HTMLAudioElement>(null);
   const wrongSound = useRef<HTMLAudioElement>(null);
+  const welcomeDialog = useRef<HTMLDialogElement>(null);
+  const previousOverflow = useRef("");
   const [view, setView] = useState<"home" | "words" | "stats">("home");
   const [stats, setStats] = useState<Stats>({});
   const [active, setActive] = useState<number | null>(null);
@@ -44,6 +46,28 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(0);
   const [storageNotice, setStorageNotice] = useState(false);
+  function showWelcome() {
+    const dialog = welcomeDialog.current;
+    if (!dialog || dialog.open) return;
+    previousOverflow.current = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = "hidden";
+  }
+  function dismissWelcome() {
+    document.body.style.overflow = previousOverflow.current;
+    try { localStorage.setItem("twogo-welcome-v1", "seen"); } catch { /* Welcome remains usable without storage. */ }
+  }
+  useEffect(() => {
+    const dialog = welcomeDialog.current;
+    const frame = requestAnimationFrame(() => {
+      try { if (localStorage.getItem("twogo-welcome-v1") === "seen") return; } catch { /* Show the welcome when storage is unavailable. */ }
+      showWelcome();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (dialog?.open) document.body.style.overflow = previousOverflow.current;
+    };
+  }, []);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
     try {
@@ -98,6 +122,17 @@ export default function Home() {
   const filtered = words.filter(w => (!filter || w.category === filter) && `${w.en} ${w.mn}`.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
 
   return <div className={`app-shell${round ? " is-playing" : ""}`}>
+    <dialog ref={welcomeDialog} className="welcome-dialog" aria-labelledby="welcome-title" aria-describedby="welcome-description" onClose={dismissWelcome} onClick={event => { if (event.target === event.currentTarget) welcomeDialog.current?.close(); }}>
+      <div className="welcome-content">
+        <button className="welcome-close" aria-label="Мэндчилгээг хаах" onClick={() => welcomeDialog.current?.close()}><Icon name="close" size={18} /></button>
+        <div className="welcome-art" aria-hidden="true"><span className="welcome-logo"><b>TWO</b><b>GO</b></span><span className="welcome-note">a little thing,<br />made for you.</span></div>
+        <h2 id="welcome-title">Сайн уу,<br />тавтай морил!</h2>
+        <p id="welcome-description">Үгээ цээжлэхэд чинь жаахан ч гэсэн тус болоосой гээд энэ жижиг сайтыг хийлээ.</p>
+        <p className="welcome-wish">Үгээ сайн цээжлээрэй.<br />Шалгалтад нь амжилт!</p>
+        <a className="welcome-instagram" href="https://www.instagram.com/two_go_11/" target="_blank" rel="noopener noreferrer" aria-label="two_go_11 Instagram"><span className="author-monogram">TG</span><span><strong>@two_go_11</strong><small>Сайтыг хийсэн хүн нь би.</small></span><Icon name="arrow" size={18} /></a>
+        <button className="primary welcome-start" autoFocus onClick={() => welcomeDialog.current?.close()}>За, эхэлцгээе!<Icon name="arrow" size={18} /></button>
+      </div>
+    </dialog>
     <audio ref={correctSound} src="/sounds/correct.wav" preload="auto" />
     <audio ref={wrongSound} src="/sounds/wrong.wav" preload="auto" />
     <header className="app-header"><button className="brand" onClick={() => { leave(); setView("home"); }} aria-label="TWOGO нүүр"><span className="brand-word"><span>TWO</span><span>GO</span></span></button><span className="course-chip">FIN122 <span /> Flashcards</span></header>
@@ -127,8 +162,9 @@ export default function Home() {
         <div className="small-note"><Icon name="shuffle" size={16} /><p>Нэг үг. Дөрвөн сонголт. Шинэ мэдлэг.</p></div>
       </> : view === "words" ? <section className="library"><h1>Таны үгийн сан.</h1><p className="subtitle">238 нэр томьёо, нэг дор.</p><label className="search-label">Нэр томьёо хайх<input type="search" placeholder="Англи эсвэл монгол үг…" value={search} onChange={e => setSearch(e.target.value)} /></label><label className="select-label">Сэдэв<select value={filter} onChange={e => setFilter(Number(e.target.value))}><option value={0}>Бүх сэдэв</option>{categories.map(c => <option value={c.id} key={c.id}>{c.name}</option>)}</select></label><p className="word-count">{filtered.length} нэр томьёо</p><div className="vocabulary">{filtered.map(w => <article key={w.id}><span lang="en">{w.en}</span><p>{w.mn}</p></article>)}</div>{filtered.length === 0 && <p className="empty">Үг олдсонгүй. Өөр үгээр хайгаарай.</p>}</section> : <section className="stats-page"><h1>Таны ахиц.</h1><p className="subtitle">Жижиг алхам бүр тооцогдоно.</p><div className="stats-summary"><div><strong>{seen}</strong><span>үзсэн үг</span></div><div><strong>{answers ? `${accuracy}%` : "—"}</strong><span>зөв хариулт</span></div><div><strong>{answers}</strong><span>нийт оролдлого</span></div></div><h2>Сэдэв бүрээр</h2>{categories.map(c => { const s = stats[c.id]; const count = words.filter(w => w.category === c.id).length; return <article className="category-stat" key={c.id}><div><h3>{c.name}</h3><span>{s?.seen.length || 0} / {count}</span></div><div className="progress-track"><span style={{ width: `${(s?.seen.length || 0) / count * 100}%` }} /></div><button className="text-button" onClick={() => start(c.id)}>Давтаж тоглох<Icon name="arrow" size={16} /></button></article>; })}{answers === 0 && <p className="quiet-hint">Эхний сэдвээ тоглоод ахицаа хараарай.</p>}</section>}
     </main>}
-    <footer className="creator-credit"><a href="https://www.instagram.com/two_go_11/" target="_blank" rel="noopener noreferrer" aria-label="Бүтээсэн two_go_11 — Instagram">made by <strong>@two_go_11</strong><Icon name="arrow" size={13} /></a></footer>
+    <footer className="creator-credit"><a href="https://www.instagram.com/two_go_11/" target="_blank" rel="noopener noreferrer" aria-label="Бүтээсэн two_go_11 — Instagram">made by <strong>@two_go_11</strong><Icon name="arrow" size={13} /></a><button className="welcome-reopen" onClick={showWelcome}>Мэндчилгээ</button></footer>
     {storageNotice && <p className="storage-notice" role="status">Ахиц энэ хөтөч дээр хадгалагдахгүй байна. Тоглож болно.</p>}
     {!round && <nav className="bottom-nav" aria-label="Үндсэн цэс">{([ ["home", "grid", "Сэдвүүд"], ["words", "book", "Үгийн сан"], ["stats", "chart", "Миний ахиц"] ] as const).map(([id, icon, label]) => <button key={id} className={view === id ? "active" : ""} aria-current={view === id ? "page" : undefined} onClick={() => { setView(id); window.scrollTo({ top: 0 }); }}><Icon name={icon} size={21} /><span>{label}</span></button>)}</nav>}
   </div>;
 }
+

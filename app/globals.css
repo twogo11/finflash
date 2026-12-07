@@ -150,3 +150,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,.creator-credit a:
 @media(hover:hover){.study-card:hover .little-deck i:first-child{transform:rotate(-23deg)}.study-card:hover .little-deck i:nth-child(2){transform:rotate(16deg)}.topic:hover .topic-icon{transform:translateY(-2px) rotate(-3deg)}.topic:hover .topic-arrow{transform:translateX(3px)}.creator-credit a:hover svg{transform:translate(2px,-2px)}.creator-credit svg{transition:transform .2s}}
 @media(max-height:720px){.flashcard-stack{margin-bottom:6px}.is-playing .answer-list{margin-top:12px}.is-playing .answer-footer>p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.flashcard-stack .word-card,.known-stamp,.answer.correct>svg,.answer.wrong,.answer-spark i{animation:none!important}.answer-spark{display:none}.topic,.topic-icon,.topic-arrow,.answer,.primary,.brand-word,.little-deck i,.creator-credit svg{transition:none!important}}
+
+/* A personal first hello, using native dialog focus and dismissal. */
+.welcome-dialog{width:min(360px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:22px;background:#fafafa;color:#0f1b3d;box-shadow:0 24px 80px #070f3133;overscroll-behavior:contain}
+.welcome-dialog::backdrop{background:#0f1b3d6b;backdrop-filter:blur(5px)}
+.welcome-dialog[open]{animation:welcome-arrive .3s cubic-bezier(.16,1,.3,1)}
+.welcome-content{position:relative;padding:29px 28px 25px}
+.welcome-close{position:absolute;right:12px;top:12px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;color:#69758b;border-radius:50%}
+.welcome-close:hover{background:#edf0f6}
+.welcome-art{display:flex;gap:17px;align-items:center;margin:4px 0 26px}
+.welcome-logo{width:68px;height:76px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#0f1b3d;border-radius:13px;transform:rotate(-7deg);box-shadow:5px 5px 0 #f3d4e2;line-height:.96;letter-spacing:-1px}
+.welcome-logo b{font-size:23px;font-weight:800;color:#fff}.welcome-logo b:last-child{font-size:28px;color:#ff8dbd}
+.welcome-note{font-family:Georgia,serif;font-style:italic;color:#65718b;font-size:14px;line-height:1.5;transform:rotate(-3deg)}
+.welcome-content h2{font-size:31px;line-height:1.14;letter-spacing:-.9px;font-weight:550}
+.welcome-content>p{font-size:13px;line-height:1.85;color:#596781;margin-top:17px}
+.welcome-content .welcome-wish{font-size:13px;color:#263a60;margin-top:15px}
+.welcome-instagram{display:flex;align-items:center;gap:11px;margin:23px 0 18px;padding:13px 0;border-top:1px solid #e3e6ec;border-bottom:1px solid #e3e6ec;text-decoration:none;color:#0f1b3d}
+.author-monogram{width:35px;height:35px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f7e6ed;color:#9b315d;font-weight:650;font-size:11px}
+.welcome-instagram>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}.welcome-instagram strong{font-size:13px;font-weight:600}.welcome-instagram small{font-size:10px;color:#647087}.welcome-instagram>svg{color:#ab3263}
+.welcome-instagram:focus-visible{outline:3px solid #cf2a70;outline-offset:4px;border-radius:4px}.welcome-instagram:hover strong{color:#b12e66}
+.welcome-start{min-height:48px;font-size:13px}
+.creator-credit{flex-wrap:wrap;column-gap:13px;align-items:center}
+.welcome-reopen{font-size:10px;color:#69758b;padding:0;min-height:44px;text-decoration:underline;text-decoration-color:#c6ccda;text-underline-offset:3px}
+@keyframes welcome-arrive{from{transform:translateY(10px) scale(.98);filter:blur(2px)}to{transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-height:600px){.welcome-content{padding:22px}.welcome-art{margin-bottom:20px}.welcome-content h2{font-size:27px}.welcome-content>p{margin-top:12px}.welcome-instagram{margin:16px 0}}
+@media(prefers-reduced-motion:reduce){.welcome-dialog[open]{animation:none}}
