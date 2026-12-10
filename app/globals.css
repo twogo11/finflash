@@ -175,3 +175,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,.creator-credit a:
 @keyframes welcome-arrive{from{transform:translateY(10px) scale(.98);filter:blur(2px)}to{transform:translateY(0) scale(1);filter:blur(0)}}
 @media(max-height:600px){.welcome-content{padding:22px}.welcome-art{margin-bottom:20px}.welcome-content h2{font-size:27px}.welcome-content>p{margin-top:12px}.welcome-instagram{margin:16px 0}}
 @media(prefers-reduced-motion:reduce){.welcome-dialog[open]{animation:none}}
+
+/* QR sharing below the greeting link. */
+.footer-actions{display:flex;flex-direction:column;align-items:center}
+.creator-credit{align-items:flex-start}
+.qr-content{padding:28px 20px 20px;text-align:center}
+.qr-content h2{font-size:22px;padding:8px 40px 12px;letter-spacing:-.4px}
+.qr-image{display:block;width:100%;height:auto;background:#fff}
+.qr-dialog{background:#fff}
