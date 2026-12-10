@@ -146,7 +146,7 @@ export default function Home() {
           const revealed = round.selected !== null;
           const isCorrect = revealed && choice === word.mn;
           const isWrong = revealed && round.selected === choice && choice !== word.mn;
-          return <button key={choice} disabled={revealed} className={`answer ${isCorrect ? "correct" : ""} ${isWrong ? "wrong" : ""}`} onClick={() => answer(choice)}><span className="answer-letter">{"ABCD"[i]}</span><span style={choice === word.mn ? { fontWeight: 700 } : undefined}>{choice}</span>{isCorrect ? <Icon name="check" /> : isWrong ? <Icon name="close" /> : null}</button>;
+          return <button key={choice} disabled={revealed} className={`answer ${isCorrect ? "correct" : ""} ${isWrong ? "wrong" : ""}`} onClick={() => answer(choice)}><span className="answer-letter">{"ABCD"[i]}</span><span>{choice}</span>{isCorrect ? <Icon name="check" /> : isWrong ? <Icon name="close" /> : null}</button>;
         })}</div>
         <div className="answer-footer" aria-live="polite">{round.selected !== null ? <><p className={round.selected === word.mn ? "success-text" : ""}>{round.selected === word.mn ? streak >= 2 ? `${streak} дараалан зөв! Эрчээ хадгалаарай.` : "Яг зөв! Нэг үг өөрийн боллоо." : `Зөв хариулт: ${word.mn}`}</p><button className="primary" onClick={next}>{round.index + 1 === round.deck.length ? "Үр дүнг харах" : "Дараагийн үг"}<Icon name="arrow" /></button></> : <p className="quiet-hint"><span className="hint-dots" aria-hidden="true"><i /><i /><i /></span>Яарах хэрэггүй. Бодоод сонгоорой.</p>}</div>
       </>}
